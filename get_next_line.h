@@ -3,15 +3,19 @@
 /*                                                        :::      ::::::::   */
 /*   get_next_line.h                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: clpincho <clpincho@student.42.fr>          +#+  +:+       +#+        */
+/*   By: cleiron <cleiron@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/21 16:42:31 by cleiron           #+#    #+#             */
-/*   Updated: 2026/11/26 15:56:29 by clpincho         ###   ########.fr       */
+/*   Updated: 2026/11/29 18:30:27 by cleiron          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef GET_NEXT_LINE
 # define GET_NEXT_LINE
+
+#ifndef BUFFER_SIZE
+# define BUFFER_SIZE 6
+#endif
 
 #include <stdlib.h>
 #include <unistd.h>

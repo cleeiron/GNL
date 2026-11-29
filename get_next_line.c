@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   get_next_line.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: clpincho <clpincho@student.42.fr>          +#+  +:+       +#+        */
+/*   By: cleiron <cleiron@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/21 16:41:46 by cleiron           #+#    #+#             */
-/*   Updated: 2026/11/26 16:04:46 by clpincho         ###   ########.fr       */
+/*   Updated: 2026/11/29 19:23:33 by cleiron          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,31 +24,46 @@
 //ou encore si read() a été interrompu par un signal. 
 
 
-char *get_next_line(int fd)
+char	*get_next_line(int fd)
 {
-	size_t nb_octs;
-	char *buffer;
-	size_t buffer_size;
-	static char *pre_line;
-	char *line;
+	ssize_t		nb_octs;
+	char 		*buffer;
+	static char	*pre_line;
+	char 		*joined;
+	char 		*temp;
 
 	nb_octs = 0;
-	//check buffersize
-	//return null quand cest lq fin ud fichier
-	// leak
-	//valgrind --leak-check=full nm du prog
-	//
-	//while(read(fd, buffer, buffer_size) != 0)
+	buffer = malloc(BUFFER_SIZE +1);
+	if (!buffer)
+	return (NULL);
+	nb_octs = read(fd, buffer, BUFFER_SIZE);
+	while (nb_octs > 0)
 	{
-		nb_octs = read(fd, buffer, BUFFER_SIZE-1);
-		while(i <nb_octs)
+		buffer[nb_octs] = '\0';
+		if (!pre_line)
+			joined = ft_strjoin(buffer, "\0");
+		else
+			joined = ft_strjoin(pre_line, buffer);
+		free(pre_line);
+		pre_line = joined;
+		if (!pre_line)
 		{
-			pre_line = ft_strjoin(buffer, preline);
-			line = get_line(pre_line);
+			free(buffer);
+			return (NULL);
 		}
+		temp = ft_strchr(pre_line, '\n');
+		if (*temp == '\n')
+			break ;
+		nb_octs = read(fd, buffer, BUFFER_SIZE);
 	}
-	return (line);
-
+	free(buffer);
+	if (nb_octs < 0 || !pre_line)
+	{
+		free(pre_line);
+		pre_line = NULL;
+		return (NULL);
+	}
+	return (get_line(pre_line));
 }
 
 char	*get_line(char *s1)
@@ -82,12 +97,14 @@ int main()
 	char	*s2 = "salut";
 	char	*new;
 	char	*line;
+	char	*real1;
 
 	new = ft_strjoin(s1, s2);
 	printf("%s\n", new);
 	line = get_line(s1);
 	printf("%s\n", line);
-	s1 = get_next_line(1);
+	real1 = get_next_line(0);
+	printf("%s\n", real1);
 	return (0);
 }
 
