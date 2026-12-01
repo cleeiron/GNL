@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   get_next_line.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: cleiron <cleiron@student.42.fr>            +#+  +:+       +#+        */
+/*   By: clpincho <clpincho@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/21 16:41:46 by cleiron           #+#    #+#             */
-/*   Updated: 2026/11/29 19:23:33 by cleiron          ###   ########.fr       */
+/*   Updated: 2026/12/01 15:50:20 by clpincho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,37 +33,62 @@ char	*get_next_line(int fd)
 	char 		*temp;
 
 	nb_octs = 0;
+	
+	if (fd < 0 || (read(fd, NULL,0) < 0))
+		return (NULL);
 	buffer = malloc(BUFFER_SIZE +1);
 	if (!buffer)
-	return (NULL);
-	nb_octs = read(fd, buffer, BUFFER_SIZE);
-	while (nb_octs > 0)
-	{
-		buffer[nb_octs] = '\0';
-		if (!pre_line)
-			joined = ft_strjoin(buffer, "\0");
-		else
-			joined = ft_strjoin(pre_line, buffer);
-		free(pre_line);
-		pre_line = joined;
-		if (!pre_line)
-		{
-			free(buffer);
-			return (NULL);
-		}
-		temp = ft_strchr(pre_line, '\n');
-		if (*temp == '\n')
-			break ;
-		nb_octs = read(fd, buffer, BUFFER_SIZE);
-	}
-	free(buffer);
-	if (nb_octs < 0 || !pre_line)
-	{
-		free(pre_line);
-		pre_line = NULL;
 		return (NULL);
+	while (read(fd, buffer, BUFFER_SIZE) != 0, )
+	{
+		read(fd, buffer, BUFFER_SIZE);
+		
 	}
 	return (get_line(pre_line));
+}
+
+// char	*ft_strdup(char *test)
+// {
+// 	size_t	len;
+// 	char *new;
+// 	int i;
+
+// 	i = 0;
+// 	len = ft_strlen(test);
+// 	new = malloc(len +1);
+// 	if (!new)
+// 		return (NULL);
+// 	while (test[i] != '\0')
+// 	{
+// 		new[i] = test[i];
+// 		i++;
+// 	}
+// 	new[i] = '\0';
+// 	return (new);
+// }
+
+char	*reset_static(char *pre_line)
+{
+	size_t	len;
+	char	*temp;
+	char	*new;
+
+	temp = ft_strchr(pre_line, '\n');
+	if (!temp || *(temp + 1) == '\0')
+	{
+		free(pre_line);
+		return (NULL);
+	}
+	len = ft_strlen(temp +1);
+	new = malloc(sizeof(char *) + len +1);
+	if (!new)
+	{
+		free(pre_line);
+		return (NULL);
+	}
+	ft_linecpy(new, (temp +1), len);
+	new[len] = '\0';
+	return (new);
 }
 
 char	*get_line(char *s1)
@@ -93,18 +118,20 @@ char	*get_line(char *s1)
 
 int main()
 {
-	char	*s1 = "hello\nsql";
-	char	*s2 = "salut";
-	char	*new;
-	char	*line;
-	char	*real1;
-
-	new = ft_strjoin(s1, s2);
-	printf("%s\n", new);
-	line = get_line(s1);
-	printf("%s\n", line);
-	real1 = get_next_line(0);
-	printf("%s\n", real1);
+	char	*str;
+	
+	str = ft_strdup("ramen\namen");
+	if (!str)
+		return (1);
+	str = reset_static(str);
+	printf("%s\n", str);
+	free(str);
+	// new = ft_strjoin(s1, s2);
+	// printf("%s\n", new);
+	// line = get_line(s1);
+	// printf("%s\n", line);
+	
+	// printf("%s\n", real1);
 	return (0);
 }
 
