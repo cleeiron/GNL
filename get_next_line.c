@@ -3,26 +3,20 @@
 /*                                                        :::      ::::::::   */
 /*   get_next_line.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: clpincho <clpincho@student.42.fr>          +#+  +:+       +#+        */
+/*   By: cleiron <cleiron@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/21 16:41:46 by cleiron           #+#    #+#             */
-/*   Updated: 2026/12/01 15:50:20 by clpincho         ###   ########.fr       */
+/*   Updated: 2026/12/02 15:40:06 by cleiron          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 
-//read() lit jusqu'à count octets depuis le descripteur de fichier fd dans le tampon pointé par buf.
-//Si count vaut zéro, read() renvoie zéro et n'a pas d'autres effets. 
-//Si count est supérieur à SSIZE_MAX, le résultat est indéfini.
-
-//read() renvoie -1 s'il échoue, auquel cas errno contient le code d'erreur, 
-//et la position de la tête de lecture est indéfinie. Sinon, read() renvoie le nombre d'octets lus 
-//(0 en fin de fichier), et avance la tête de lecture de ce nombre. 
-//Le fait que le nombre renvoyé soit plus petit que le nombre demandé n'est pas une erreur. 
-//Ceci se produit à la fin du fichier, ou si on lit depuis un tube ou un terminal, 
-//ou encore si read() a été interrompu par un signal. 
-
+char *clean_str(char *str)
+{
+	free(str);
+	return (NULL);
+}
 
 char	*get_next_line(int fd)
 {
@@ -32,40 +26,56 @@ char	*get_next_line(int fd)
 	char 		*joined;
 	char 		*temp;
 
-	nb_octs = 0;
+	nb_octs = 1;
 	
-	if (fd < 0 || (read(fd, NULL,0) < 0))
+	if (fd < 0 || (read(fd, NULL,0) < 0) || BUFFER_SIZE <= 0)
+	{
+		pre_line = clean_str(pre_line);
 		return (NULL);
+	}
 	buffer = malloc(BUFFER_SIZE +1);
 	if (!buffer)
-		return (NULL);
-	while (read(fd, buffer, BUFFER_SIZE) != 0, )
 	{
-		read(fd, buffer, BUFFER_SIZE);
-		
+		pre_line = clean_str(pre_line);
+		return (NULL);
 	}
-	return (get_line(pre_line));
+	while (nb_octs > 0 && (!pre_line || !ft_strchr(pre_line, '\n')))
+	{
+		nb_octs = read(fd, buffer, BUFFER_SIZE);
+		if (nb_octs == -1)
+		{
+			free(buffer);
+			pre_line = clean_str(pre_line);
+			return (NULL);
+		}
+		if (nb_octs == 0)
+			break ;
+		buffer[nb_octs] = '\0';
+		joined = ft_strjoin(pre_line, buffer);
+		if (!joined)
+		{
+			free(buffer);
+			pre_line = clean_str(pre_line);
+			return (NULL);
+		}
+		free(pre_line);
+		pre_line = joined;
+	}
+	free(buffer);
+	if (!pre_line || pre_line[0] == '\0')
+	{
+		pre_line = clean_str(pre_line);
+		return (NULL);
+	}
+	temp = get_line(pre_line);
+	if (!temp)
+	{
+		pre_line = clean_str(pre_line);
+		return (NULL);
+	}
+	pre_line = reset_static(pre_line);
+	return (temp);
 }
-
-// char	*ft_strdup(char *test)
-// {
-// 	size_t	len;
-// 	char *new;
-// 	int i;
-
-// 	i = 0;
-// 	len = ft_strlen(test);
-// 	new = malloc(len +1);
-// 	if (!new)
-// 		return (NULL);
-// 	while (test[i] != '\0')
-// 	{
-// 		new[i] = test[i];
-// 		i++;
-// 	}
-// 	new[i] = '\0';
-// 	return (new);
-// }
 
 char	*reset_static(char *pre_line)
 {
@@ -80,7 +90,7 @@ char	*reset_static(char *pre_line)
 		return (NULL);
 	}
 	len = ft_strlen(temp +1);
-	new = malloc(sizeof(char *) + len +1);
+	new = malloc(len +1);
 	if (!new)
 	{
 		free(pre_line);
@@ -88,6 +98,7 @@ char	*reset_static(char *pre_line)
 	}
 	ft_linecpy(new, (temp +1), len);
 	new[len] = '\0';
+	free(pre_line);
 	return (new);
 }
 
@@ -98,40 +109,36 @@ char	*get_line(char *s1)
 	size_t	len;
 
 	temp = ft_strchr(s1, '\n');
-	len = (temp - s1);
-	line = malloc(sizeof(char *) + len + 2);
+	if (temp)
+		len = (temp - s1 +1);
+	else
+		len = ft_strlen(s1);
+	line = malloc(len + 1);
 	if (!line)
 		return (NULL);
-	if (*temp == '\n')
-	{
-		ft_linecpy(line, s1, len +1);
-		line[len + 1] = '\0';
-	}
-	else
-	{
-		ft_linecpy(line, s1, len);
-		line[len] = '\0';
-	}
+	ft_linecpy(line, s1, len);
+	line[len] = '\0';
 	return (line);
 }
 
-
-int main()
+int main(void)
 {
-	char	*str;
-	
-	str = ft_strdup("ramen\namen");
-	if (!str)
-		return (1);
-	str = reset_static(str);
-	printf("%s\n", str);
-	free(str);
-	// new = ft_strjoin(s1, s2);
-	// printf("%s\n", new);
-	// line = get_line(s1);
-	// printf("%s\n", line);
-	
-	// printf("%s\n", real1);
-	return (0);
-}
+    int     fd;
+    char    *line;
 
+    fd = open("test.txt", O_RDONLY);
+    if (fd == -1)
+    {
+        printf("Erreur d'ouverture du fichier\n");
+        return (1);
+    }
+    line = get_next_line(fd);
+    while (line)
+    {
+        printf("%s", line);
+        free(line);
+        line = get_next_line(fd);
+    }
+    close(fd);
+    return (0);
+}
